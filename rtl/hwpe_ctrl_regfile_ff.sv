@@ -1,4 +1,4 @@
-/* 
+/*
  * hwpe_ctrl_regfile_latch.sv
  * Francesco Conti <fconti@iis.ee.ethz.ch>
  *
@@ -11,9 +11,9 @@
  * this License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR
  * CONDITIONS OF ANY KIND, either express or implied. See the License for the
  * specific language governing permissions and limitations under the License.
- * 
+ *
  * Yvan Tortorella <yvan.tortorella@unibo.it>
- * 
+ *
  */
 
 module hwpe_ctrl_regfile_ff #(
@@ -52,7 +52,9 @@ assign clkg_en = enable | clear_i;
 
 assign ReadData_o = (ReadEnable_i && (ReadAddr_i <= NumWords)) ? data_q[ReadAddr_i] : '0;
 
-tc_clk_gating i_we_clkg    (
+tc_clk_gating #(
+  .IS_FUNCTIONAL (1'b0)
+) i_we_clkg (
    .clk_i        ( clk_i   ),
    .en_i         ( clkg_en ),
    .test_en_i    ( 1'b0    ),
@@ -69,7 +71,7 @@ end
 always_ff @(posedge clk_int, negedge rst_ni) begin
   if (~rst_ni)
     data_q <= '0;
-  else begin
+  else if (clkg_en) begin
     if (clear_i)
       data_q <= '0;
     else
