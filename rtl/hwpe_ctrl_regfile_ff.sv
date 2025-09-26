@@ -41,6 +41,7 @@ module hwpe_ctrl_regfile_ff #(
   output logic [NumWords-1:0][DataWidth-1:0] MemContent_o
 );
 
+logic [AddrWidth-1:0] ReadAddr;
 logic [NumWords-1:0][DataWidth-1:0] data_d, data_q;
 
 logic clk_int;
@@ -50,7 +51,17 @@ assign enable = WriteEnable_i & (WriteAddr_i <= NumWords);
 
 assign clkg_en = enable | clear_i;
 
-assign ReadData_o = (ReadEnable_i && (ReadAddr_i <= NumWords)) ? data_q[ReadAddr_i] : '0;
+always_ff @(posedge clk_i, negedge rst_ni) begin
+  if (~rst_ni) begin
+    ReadAddr <= '0;
+  end else begin
+    if(ReadEnable_i && (ReadAddr_i <= NumWords)) begin
+      ReadAddr <= ReadAddr_i;
+    end
+  end
+end
+
+assign ReadData_o = data_q[ReadAddr];
 
 tc_clk_gating #(
   .IS_FUNCTIONAL (1'b0)
